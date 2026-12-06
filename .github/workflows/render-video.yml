@@ -1,0 +1,46 @@
+name: Render Custom Roblox Short Video
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'code/src/videos/05_roblox_custom/**'
+      - '.github/workflows/render-video.yml'
+  workflow_dispatch:
+
+jobs:
+  render-video:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: code/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile --shamefully-hoist
+
+      - name: Render custom Roblox short (10s, no voice)
+        env:
+          VIDEO: 05_roblox_custom
+        run: pnpm run preview
+
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-custom-video
+          path: code/out/05_roblox_custom_preview.mp4
