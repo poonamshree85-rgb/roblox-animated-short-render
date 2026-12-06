@@ -1,0 +1,43 @@
+name: Render Roblox Single Frame
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  render-still:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: code/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Render Roblox still frame (frame 60)
+        env:
+          VIDEO: 03_roblox_10s
+        run: pnpm run still
+
+      - name: Upload rendered frame
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-still-frame
+          path: code/out/still_03_roblox_10s.png
