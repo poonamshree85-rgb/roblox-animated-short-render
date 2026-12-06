@@ -29,7 +29,7 @@ jobs:
           cache-dependency-path: code/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --no-frozen-lockfile --shamefully-hoist
 
       - name: Render Roblox still frame (frame 60)
         env:
